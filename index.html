@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="root">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Saudi Café Instagram Benchmark Report</title>
+<link id="arabic-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0DFA0;
+    --bg: #0F0C08;
+    --surface: #1A1510;
+    --card-bg: #231E18;
+    --card-border: rgba(201,168,76,0.2);
+    --text-main: #F5EDD8;
+    --text-muted: rgba(245,237,216,0.55);
+    --text-dim: rgba(245,237,216,0.3);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 0;
+    transition: font-family 0.2s;
+  }
+
+  html[lang="en"] body { font-family: Georgia, 'Times New Roman', serif; }
+  html[lang="ar"] body { font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl; }
+
+  /* ── Language toggle ── */
+  .lang-toggle {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border: 0.5px solid var(--card-border);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  html[lang="ar"] .lang-toggle { left: 16px; right: auto; }
+
+  .lang-toggle button {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 6px 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  html[lang="ar"] .lang-toggle button { font-family: 'Cairo', sans-serif; }
+  .lang-toggle button.active { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .lang-toggle button:hover:not(.active) { color: var(--text-main); }
+
+  header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--card-border);
+    padding: 28px 40px 20px;
+    padding-right: 130px;
+  }
+  html[lang="ar"] header { padding-right: 40px; padding-left: 130px; }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: normal;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  html[lang="ar"] header h1 { font-weight: 600; letter-spacing: 0; }
+
+  header p {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  html[lang="ar"] header p { letter-spacing: 0.04em; text-transform: none; }
+
+  .wrapper { max-width: 940px; margin: 0 auto; padding: 0 24px 60px; }
+
+  nav {
+    display: flex; gap: 2px; flex-wrap: wrap;
+    padding-top: 12px;
+    border-bottom: 0.5px solid var(--card-border);
+    margin-bottom: 0;
+    position: sticky; top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  nav button {
+    background: none; border: none; color: var(--text-muted);
+    font-size: 11px; letter-spacing: 0.06em;
+    padding: 8px 13px; cursor: pointer; text-transform: uppercase;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  html[lang="ar"] nav button {
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 400;
+    padding: 9px 14px;
+  }
+  nav button:hover { color: var(--gold); }
+  nav button.active { color: var(--gold); border-bottom-color: var(--gold); }
+  html[lang="ar"] nav button.active { font-weight: 500; }
+
+  .tab { display: none; padding: 28px 0; }
+  .tab.active { display: block; }
+
+  h2 {
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: normal; margin-bottom: 18px;
+  }
+  html[lang="ar"] h2 {
+    font-size: 13px; letter-spacing: 0.06em; text-transform: none;
+    font-weight: 500; padding-bottom: 8px;
+    border-bottom: 0.5px solid var(--card-border);
+  }
+
+  h3 { font-size: 14px; font-weight: normal; color: var(--text-main); margin-bottom: 6px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+  .card {
+    background: rgba(245,237,216,0.04);
+    border: 0.5px solid var(--card-border);
+    border-radius: 10px; padding: 16px;
+  }
+  .card.gold-border { border-color: rgba(201,168,76,0.5); }
+
+  .pill {
+    display: inline-block; font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 3px 9px; border-radius: 20px;
+  }
+  html[lang="ar"] .pill { letter-spacing: 0; text-transform: none; font-family: 'Cairo', sans-serif; padding: 3px 10px; font-weight: 400; }
+  .pill-gold { background: rgba(201,168,76,0.15); color: var(--gold); border: 0.5px solid rgba(201,168,76,0.3); }
+  .pill-teal { background: rgba(46,155,122,0.15); color: #5DCAA5; border: 0.5px solid rgba(46,155,122,0.3); }
+
+  .bar-wrap { margin: 6px 0; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  html[lang="ar"] .bar-label { font-size: 12px; }
+  .bar-track { height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .swot-box { padding: 12px; border-radius: 8px; }
+  html[lang="ar"] .swot-box { padding: 13px; }
+  .swot-box h4 { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  html[lang="ar"] .swot-box h4 { font-size: 11px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+  .swot-box ul { list-style: none; }
+  .swot-box ul li { font-size: 11px; padding: 3px 0; color: var(--text-muted); }
+  html[lang="ar"] .swot-box ul li { line-height: 1.6; }
+  .swot-box ul li::before { content: '— '; color: var(--text-dim); }
+  .swot-s { background: rgba(46,155,122,0.08); border: 0.5px solid rgba(46,155,122,0.2); }
+  .swot-s h4 { color: #5DCAA5; }
+  .swot-w { background: rgba(192,74,46,0.08); border: 0.5px solid rgba(192,74,46,0.2); }
+  .swot-w h4 { color: #E07055; }
+  .swot-o { background: rgba(58,120,201,0.08); border: 0.5px solid rgba(58,120,201,0.2); }
+  .swot-o h4 { color: #7AAEE0; }
+  .swot-t { background: rgba(201,168,76,0.08); border: 0.5px solid rgba(201,168,76,0.2); }
+  .swot-t h4 { color: var(--gold); }
+
+  .brand-select { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .brand-btn {
+    font-size: 11px; padding: 5px 12px; border-radius: 20px;
+    border: 0.5px solid var(--card-border); background: none;
+    color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  html[lang="ar"] .brand-btn { font-family: 'Cairo', sans-serif; font-size: 12px; padding: 5px 14px; }
+  .brand-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .brand-btn.active { background: rgba(201,168,76,0.12); border-color: rgba(201,168,76,0.5); color: var(--gold); }
+
+  .pillar-card { padding: 14px; border-radius: 10px; border: 0.5px solid var(--card-border); }
+  .pillar-title { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+  html[lang="ar"] .pillar-title { font-size: 11px; letter-spacing: 0; text-transform: none; font-weight: 500; }
+  .pillar-pct { font-size: 22px; color: var(--text-main); margin-bottom: 4px; }
+  html[lang="ar"] .pillar-pct { font-size: 24px; font-weight: 300; }
+  .pillar-desc { font-size: 11px; color: var(--text-muted); line-height: 1.6; }
+  html[lang="ar"] .pillar-desc { line-height: 1.7; }
+
+  .hook-row { padding: 10px 0; border-bottom: 0.5px solid rgba(245,237,216,0.06); }
+  html[lang="ar"] .hook-row { padding: 11px 0; }
+  .hook-row:last-child { border-bottom: none; }
+  .hook-title { font-size: 12px; color: var(--text-main); margin-bottom: 3px; }
+  html[lang="ar"] .hook-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .hook-ex { font-size: 11px; color: var(--text-muted); font-style: italic; }
+  html[lang="ar"] .hook-ex { font-style: normal; line-height: 1.6; }
+
+  .strategy-step { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 0.5px solid rgba(245,237,216,0.06); }
+  html[lang="ar"] .strategy-step { gap: 16px; padding: 13px 0; }
+  .strategy-step:last-child { border-bottom: none; }
+  .step-num { font-size: 24px; color: var(--gold); opacity: 0.35; min-width: 32px; line-height: 1; }
+  html[lang="ar"] .step-num { font-size: 26px; opacity: 0.3; min-width: 36px; font-weight: 300; }
+  .step-body h4 { font-size: 11px; color: var(--text-main); margin-bottom: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+  html[lang="ar"] .step-body h4 { font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; margin-bottom: 5px; }
+  .step-body p { font-size: 11px; color: var(--text-muted); line-height: 1.6; }
+  html[lang="ar"] .step-body p { font-size: 12px; line-height: 1.75; }
+
+  .reel-card { padding: 14px; border-radius: 10px; border: 0.5px solid var(--card-border); background: rgba(245,237,216,0.02); }
+  html[lang="ar"] .reel-card { padding: 15px; }
+  .reel-num { font-size: 10px; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px; }
+  html[lang="ar"] .reel-num { letter-spacing: 0.06em; text-transform: none; }
+  .reel-title { font-size: 13px; color: var(--text-main); margin-bottom: 6px; }
+  html[lang="ar"] .reel-title { font-weight: 500; line-height: 1.5; margin-bottom: 7px; }
+  .reel-hook { font-size: 11px; color: var(--text-muted); font-style: italic; margin-bottom: 8px; padding: 6px 10px; border-left: 2px solid rgba(201,168,76,0.3); }
+  html[lang="ar"] .reel-hook { font-style: normal; padding: 7px 12px; border-left: none; border-right: 2px solid rgba(201,168,76,0.3); line-height: 1.6; }
+  .reel-why { font-size: 10px; color: var(--text-dim); line-height: 1.5; }
+  html[lang="ar"] .reel-why { line-height: 1.6; }
+
+  .seg-card { padding: 14px; border-radius: 10px; border: 0.5px solid var(--card-border); }
+  html[lang="ar"] .seg-card { padding: 15px; }
+  .seg-name { font-size: 13px; color: var(--text-main); margin-bottom: 3px; }
+  html[lang="ar"] .seg-name { font-weight: 500; }
+  .seg-pct { font-size: 22px; }
+  html[lang="ar"] .seg-pct { font-size: 24px; font-weight: 300; }
+  .seg-desc { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+  html[lang="ar"] .seg-desc { line-height: 1.7; }
+
+  .tactic-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 0.5px solid rgba(245,237,216,0.06); }
+  html[lang="ar"] .tactic-row { padding: 10px 0; }
+  .tactic-row:last-child { border-bottom: none; }
+  .tactic-icon { color: var(--gold); min-width: 16px; font-size: 12px; margin-top: 2px; }
+  html[lang="ar"] .tactic-icon { min-width: 14px; font-size: 11px; margin-top: 3px; flex-shrink: 0; }
+  .tactic-body { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  html[lang="ar"] .tactic-body { font-size: 12px; line-height: 1.7; }
+  .tactic-body strong { color: var(--text-main); font-weight: normal; }
+  html[lang="ar"] .tactic-body strong { font-weight: 600; }
+
+  .gap-row { padding: 10px 0; border-bottom: 0.5px solid rgba(245,237,216,0.06); display: flex; gap: 12px; }
+  html[lang="ar"] .gap-row { padding: 11px 0; gap: 16px; align-items: flex-start; }
+  .gap-row:last-child { border-bottom: none; }
+  .gap-label { font-size: 10px; color: var(--text-dim); min-width: 110px; text-transform: uppercase; letter-spacing: 0.07em; padding-top: 2px; }
+  html[lang="ar"] .gap-label { font-size: 11px; color: var(--gold); min-width: 120px; text-transform: none; letter-spacing: 0; font-weight: 500; padding-top: 1px; }
+  .gap-val { font-size: 11px; color: var(--text-muted); flex: 1; line-height: 1.5; }
+  html[lang="ar"] .gap-val { font-size: 12px; line-height: 1.7; }
+
+  .cp-day { margin-bottom: 20px; }
+  .cp-day-header { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; border-bottom: 0.5px solid rgba(201,168,76,0.2); padding-bottom: 6px; }
+  html[lang="ar"] .cp-day-header { font-size: 11px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+  .cp-post { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+  .cp-time { font-size: 10px; color: var(--text-dim); min-width: 44px; padding-top: 2px; }
+  html[lang="ar"] .cp-time { min-width: 50px; padding-top: 3px; flex-shrink: 0; }
+  .cp-type { font-size: 10px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+  html[lang="ar"] .cp-type { padding: 2px 10px; }
+  .cp-desc { font-size: 11px; color: var(--text-muted); }
+  html[lang="ar"] .cp-desc { font-size: 12px; line-height: 1.6; }
+
+  .sep { height: 0.5px; background: var(--card-border); margin: 20px 0; }
+  .muted { color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+  html[lang="ar"] .muted { font-size: 12px; line-height: 1.75; }
+  .section-title { font-size: 10px; color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; margin-top: 18px; }
+  html[lang="ar"] .section-title { letter-spacing: 0.04em; text-transform: none; font-weight: 500; }
+  .section-title:first-child { margin-top: 0; }
+
+  @media (max-width: 600px) {
+    header { padding: 20px 16px 14px; padding-right: 100px; }
+    html[lang="ar"] header { padding-right: 16px; padding-left: 100px; }
+    header h1 { font-size: 17px; }
+    html[lang="ar"] header h1 { font-size: 18px; }
+    .wrapper { padding: 0 12px 40px; }
+    nav button { font-size: 10px; padding: 7px 9px; }
+    html[lang="ar"] nav button { font-size: 11px; padding: 7px 10px; }
+    .swot-grid { grid-template-columns: 1fr; }
+    html[lang="ar"] .grid-2,
+    html[lang="ar"] .grid-3,
+    html[lang="ar"] .grid-4 { grid-template-columns: 1fr; }
+    .lang-toggle { top: 10px; right: 10px; }
+    html[lang="ar"] .lang-toggle { left: 10px; right: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Language Toggle -->
+<div class="lang-toggle">
+  <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
+  <button id="btn-ar" onclick="setLang('ar')">عربي</button>
+</div>
+
+<header>
+  <h1 id="header-title">Saudi Specialty Café — Instagram Benchmark Report</h1>
+  <p id="header-sub">11 accounts · Strategic intelligence dashboard · KSA market 2024–2025</p>
+</header>
+
+<div class="wrapper">
+  <nav id="nav"></nav>
+
+  <div id="pillars" class="tab active">
+    <h2 id="h-pillars">Content pillars matrix</h2>
+    <div class="brand-select" id="pillar-brands"></div>
+    <div id="pillar-content"></div>
+  </div>
+
+  <div id="swot" class="tab">
+    <h2 id="h-swot">SWOT analysis</h2>
+    <div class="brand-select" id="swot-brands"></div>
+    <div id="swot-content"></div>
+  </div>
+
+  <div id="freq" class="tab">
+    <h2 id="h-freq">Posting frequency comparison</h2>
+    <div id="freq-content"></div>
+  </div>
+
+  <div id="hooks" class="tab">
+    <h2 id="h-hooks">Reel hook analysis</h2>
+    <p class="muted" id="hooks-intro" style="margin-bottom:16px">Hook formats ranked by estimated Saudi market engagement performance.</p>
+    <div id="hooks-content"></div>
+  </div>
+
+  <div id="visual" class="tab">
+    <h2 id="h-visual">Visual identity breakdown</h2>
+    <div class="brand-select" id="visual-brands"></div>
+    <div id="visual-content"></div>
+  </div>
+
+  <div id="gap" class="tab">
+    <h2 id="h-gap">Competitor gap analysis</h2>
+    <p class="muted" id="gap-intro" style="margin-bottom:16px">What no current Saudi café brand is doing well — your open territory.</p>
+    <div id="gap-content"></div>
+  </div>
+
+  <div id="beat" class="tab">
+    <h2 id="h-beat">"How to beat them" strategy</h2>
+    <div id="beat-content"></div>
+  </div>
+
+  <div id="plan" class="tab">
+    <h2 id="h-plan">Recommended content plan — new KSA café brand</h2>
+    <div id="plan-content"></div>
+  </div>
+
+  <div id="reels" class="tab">
+    <h2 id="h-reels">Viral reel ideas</h2>
+    <div id="reels-content"></div>
+  </div>
+
+  <div id="seg" class="tab">
+    <h2 id="h-seg">Detailed audience segmentation</h2>
+    <div id="seg-content"></div>
+  </div>
+
+  <div id="growth" class="tab">
+    <h2 id="h-growth">Instagram growth tactics</h2>
+    <div id="growth-content"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   BILINGUAL DATA
+══════════════════════════════════════════════ */
+
+const BRANDS = {
+  en: [
+    { id:'halfmillion', name:'Half Million', color:'#C9A84C', dir:'Luxury Lifestyle', followers:'500K+', postsPerWeek:5,
+      palette:['#F5D9D0','#F0C4C0','#FFF8F0'], fonts:'Thin sans-serif + handwritten', lighting:'Pastel daylight',
+      pillars:[{name:'Lifestyle',pct:70,col:'#C9A84C'},{name:'Product',pct:20,col:'#7AAEE0'},{name:'Campaigns',pct:10,col:'#5DCAA5'}],
+      swot:{s:['Strongest lifestyle brand in KSA','Mass emotional appeal','Highly shareable aesthetics','Seasonal virality machine'],w:['Over-polished — lacks authenticity','Low coffee credibility','Content can feel generic'],o:['Educational coffee content','Behind-the-scenes founder story','Stronger male audience content'],t:['Smaller brands copying the aesthetic','Gen Z shifting to authenticity','Market saturation of pastel-pink look']}},
+    { id:'brew92', name:'Brew92', color:'#5DCAA5', dir:'Specialty Authority', followers:'~98K', postsPerWeek:4,
+      palette:['#2D2016','#8B6340','#F0E8D8'], fonts:'Clean editorial sans', lighting:'Warm moody café light',
+      pillars:[{name:'Coffee Culture',pct:40,col:'#C9A84C'},{name:'Product',pct:30,col:'#7AAEE0'},{name:'Education',pct:20,col:'#5DCAA5'},{name:'Lifestyle',pct:10,col:'#B89FE0'}],
+      swot:{s:['Top specialty coffee authority in KSA','Deep educational content','Loyal niche community','Farm-to-cup storytelling'],w:['Too niche for mass market','Less emotional/lifestyle appeal','Lower reach vs lifestyle brands'],o:['Video documentaries on coffee origins','Gen Z specialty coffee trend','Barista personality content'],t:['Half Million moving toward specialty','Rising premium café competitors','Market expects more lifestyle integration']}},
+    { id:'3dots', name:'3Dots', color:'#B89FE0', dir:'Creative / Artistic', followers:'Mid-tier', postsPerWeek:3,
+      palette:['#0D0A06','#1C1508','#F0C87A'], fonts:'Serif / editorial', lighting:'Dark cinematic warm grain',
+      pillars:[{name:'Mood/Atmosphere',pct:60,col:'#C9A84C'},{name:'Environment',pct:20,col:'#5DCAA5'},{name:'Coffee',pct:20,col:'#7AAEE0'}],
+      swot:{s:['Most cinematic aesthetic in the market','Strong emotional/exclusivity positioning','Memorable visual identity'],w:['Product visibility is weak','Hard to scale visually','Low purchase intent content'],o:['Collab with musicians / artists','Nighttime event content','Cinematic brand films'],t:['Dark aesthetic becoming copied','Mood-only brands struggle with growth','Algorithm prefers lighter / bright content']}},
+    { id:'95celsius', name:'95 Celsius', color:'#E08AB5', dir:'Gen Z Lifestyle', followers:'Growing', postsPerWeek:5,
+      palette:['#E8D5F0','#C4A8E0','#F0F0F8'], fonts:'Rounded playful sans', lighting:'Soft purple daylight',
+      pillars:[{name:'Aesthetic Drinks',pct:50,col:'#C9A84C'},{name:'Youth Lifestyle',pct:30,col:'#E08AB5'},{name:'Campaigns',pct:20,col:'#5DCAA5'}],
+      swot:{s:['Strong Gen Z resonance','Matcha/specialty trend leadership','TikTok-native visual language'],w:['Less brand depth / story','Product-heavy, story-light','Palette may limit versatility'],o:['Seasonal beverage storytelling','Youth community events','College/university marketing'],t:['Matcha trend may fade','Competitors adopting same palette','Over-reliance on single hero drink']}},
+    { id:'sculpture', name:'Sculpture', color:'#7AAEE0', dir:'Specialty Authority', followers:'Growing', postsPerWeek:4,
+      palette:['#F5F0E8','#D4C4A0','#2C2010'], fonts:'Geometric sans + serif mix', lighting:'Natural editorial',
+      pillars:[{name:'Branding',pct:35,col:'#C9A84C'},{name:'Coffee',pct:35,col:'#5DCAA5'},{name:'Events',pct:20,col:'#7AAEE0'},{name:'Lifestyle',pct:10,col:'#B89FE0'}],
+      swot:{s:['Best hybrid specialty + lifestyle','Strong event/community content','Barista personality humanizes brand'],w:['Inconsistent posting cadence','Branding not yet iconic','Smaller following limits virality'],o:['Running club + community growth','Flagship café documentary','Specialty award campaigns'],t:['Brew92 dominates specialty niche','Half Million dominates lifestyle niche','Squeezed in the middle']}},
+    { id:'cove', name:'Cove', color:'#5DCAA5', dir:'Creative / Artistic', followers:'Mid-tier', postsPerWeek:3,
+      palette:['#FFF4E0','#FFD080','#E05020'], fonts:'Playful illustrated', lighting:'Bright graphic',
+      pillars:[{name:'Campaigns',pct:40,col:'#C9A84C'},{name:'Illustrations',pct:30,col:'#E07055'},{name:'Seasonal',pct:30,col:'#5DCAA5'}],
+      swot:{s:['Most creative/unique visual style','Illustration differentiates sharply','Fresh and youthful brand feel'],w:['Less coffee authority','Product quality hard to convey through illustration','Niche audience'],o:['Merchandise and IP licensing','Animated Reels','Collab with Saudi illustrators'],t:['Illustration style can feel immature to premium buyers','Hard to maintain output quality']}},
+    { id:'ash', name:'Ash Cafes', color:'#E07055', dir:'Community & Authenticity', followers:'Mid-tier', postsPerWeek:3,
+      palette:['#FF6B20','#FFF0E0','#1A0A00'], fonts:'Bold Arabic + sans', lighting:'Warm product lighting',
+      pillars:[{name:'Saudi Identity',pct:40,col:'#C9A84C'},{name:'Packaging',pct:30,col:'#E07055'},{name:'Collabs',pct:30,col:'#5DCAA5'}],
+      swot:{s:['Strongest Saudi cultural identity','Iconic orange packaging','Arabic design roots feel authentic'],w:['Content strategy less clear','Less beverage storytelling','Weaker Reels performance'],o:['National Day / cultural moment campaigns','Arabic language content dominance','Saudi artist collabs'],t:['Other brands adding cultural identity','Packaging-only brands lack depth','Orange may feel dated']}},
+    { id:'locals', name:'Locals', color:'#C9A84C', dir:'Community & Authenticity', followers:'Mid-tier', postsPerWeek:3,
+      palette:['#F5EDD0','#C8A860','#2A1A08'], fonts:'Casual human sans', lighting:'Real café daylight',
+      pillars:[{name:'Real Moments',pct:40,col:'#C9A84C'},{name:'Coffee Prep',pct:30,col:'#5DCAA5'},{name:'Community',pct:20,col:'#7AAEE0'},{name:'Branding',pct:10,col:'#B89FE0'}],
+      swot:{s:['Most authentic / human feel','Strong third-place identity','Low corporate feel builds trust'],w:['Less polished visuals limit virality','No standout seasonal content','Harder to monetize identity'],o:['Barista personality series','Customer story Reels','Community event coverage'],t:['Authenticity brands plateau quickly','Hard to scale while maintaining feel']}},
+  ],
+  ar: [
+    { id:'halfmillion', name:'هاف مليون', color:'#C9A84C', dir:'لايف ستايل فاخر', followers:'+500K', postsPerWeek:5,
+      palette:['#F5D9D0','#F0C4C0','#FFF8F0'], fonts:'سان سيريف رفيع + خط يدوي', lighting:'ضوء نهاري باستيل',
+      pillars:[{name:'لايف ستايل',pct:70,col:'#C9A84C'},{name:'المنتج',pct:20,col:'#7AAEE0'},{name:'الحملات',pct:10,col:'#5DCAA5'}],
+      swot:{s:['أقوى علامة لايف ستايل في السعودية','جاذبية عاطفية واسعة','محتوى قابل للمشاركة بشكل كبير','آلة فيروسية موسمية'],w:['مُصقَّل جداً — يفتقر للأصالة','مصداقية قهوة منخفضة','المحتوى أحياناً يبدو عاماً'],o:['محتوى تثقيفي عن القهوة','قصة المؤسس خلف الكواليس','محتوى أقوى للجمهور الذكوري'],t:['العلامات الصغيرة تقلّد الأسلوب البصري','جيل Z يتجه نحو الأصالة','تشبع السوق من لوك الباستيل الوردي']}},
+    { id:'brew92', name:'برو ٩٢', color:'#5DCAA5', dir:'مرجع القهوة المتخصصة', followers:'~98K', postsPerWeek:4,
+      palette:['#2D2016','#8B6340','#F0E8D8'], fonts:'سان سيريف تحريري نظيف', lighting:'إضاءة كافيه دافئة',
+      pillars:[{name:'ثقافة القهوة',pct:40,col:'#C9A84C'},{name:'المنتج',pct:30,col:'#7AAEE0'},{name:'التعليم',pct:20,col:'#5DCAA5'},{name:'لايف ستايل',pct:10,col:'#B89FE0'}],
+      swot:{s:['أبرز مرجع قهوة متخصصة في السعودية','محتوى تثقيفي عميق','مجتمع مخلص ومتخصص','قصة من المزرعة إلى الكوب'],w:['متخصص جداً للسوق الواسع','أقل جاذبية عاطفية وأسلوب حياة','وصول أقل مقارنة بعلامات اللايف ستايل'],o:['وثائقيات مصورة عن أصول القهوة','جيل Z يتجه للقهوة المتخصصة','محتوى شخصية الباريستا'],t:['هاف مليون يتجه نحو التخصص','منافسون جدد في الفئة الفاخرة','السوق يتوقع مزيداً من اللايف ستايل']}},
+    { id:'3dots', name:'ثري دوتس', color:'#B89FE0', dir:'فني / إبداعي', followers:'متوسط', postsPerWeek:3,
+      palette:['#0D0A06','#1C1508','#F0C87A'], fonts:'سيريف / تحريري', lighting:'سينمائي داكن دافئ',
+      pillars:[{name:'الأجواء والمزاج',pct:60,col:'#C9A84C'},{name:'البيئة',pct:20,col:'#5DCAA5'},{name:'القهوة',pct:20,col:'#7AAEE0'}],
+      swot:{s:['أكثر هوية بصرية سينمائية في السوق','تموضع عاطفي قوي وحصري','هوية بصرية لا تُنسى'],w:['ضعف ظهور المنتج','صعوبة التوسع بصرياً','محتوى منخفض نية الشراء'],o:['تعاون مع موسيقيين وفنانين','محتوى فعاليات ليلية','أفلام علامة تجارية سينمائية'],t:['الأسلوب الداكن أصبح يُقلَّد','العلامات القائمة على المزاج تتعثر في النمو','الخوارزمية تفضل المحتوى الفاتح']}},
+    { id:'95celsius', name:'٩٥ سيلسيوس', color:'#E08AB5', dir:'جيل Z لايف ستايل', followers:'نمو سريع', postsPerWeek:5,
+      palette:['#E8D5F0','#C4A8E0','#F0F0F8'], fonts:'سان سيريف مدور مرح', lighting:'ضوء نهاري بنفسجي ناعم',
+      pillars:[{name:'مشروبات جمالية',pct:50,col:'#C9A84C'},{name:'لايف ستايل شبابي',pct:30,col:'#E08AB5'},{name:'الحملات',pct:20,col:'#5DCAA5'}],
+      swot:{s:['صدى قوي مع جيل Z','ريادة ترند الماتشا والمتخصصة','لغة بصرية تيك توك أصيلة'],w:['عمق علامة تجارية وقصة أقل','ثقيل على المنتج خفيف على القصة','الباليت قد يحدّ من التنوع'],o:['سرد قصص المشروبات الموسمية','فعاليات مجتمع الشباب','تسويق الجامعات والكليات'],t:['ترند الماتشا قد يتراجع','المنافسون يتبنون نفس الباليت','الاعتماد الزائد على مشروب بطولي واحد']}},
+    { id:'sculpture', name:'سكلبتشر', color:'#7AAEE0', dir:'مرجع القهوة المتخصصة', followers:'نمو سريع', postsPerWeek:4,
+      palette:['#F5F0E8','#D4C4A0','#2C2010'], fonts:'سان سيريف هندسي + سيريف', lighting:'تحريري طبيعي',
+      pillars:[{name:'العلامة التجارية',pct:35,col:'#C9A84C'},{name:'القهوة',pct:35,col:'#5DCAA5'},{name:'الفعاليات',pct:20,col:'#7AAEE0'},{name:'لايف ستايل',pct:10,col:'#B89FE0'}],
+      swot:{s:['أفضل مزيج بين التخصص واللايف ستايل','محتوى فعاليات ومجتمع قوي','شخصية الباريستا تُنسّن العلامة'],w:['تكرار نشر غير منتظم','العلامة التجارية ليست أيقونية بعد','متابعون أقل يحدّون الانتشار'],o:['نمو نادي الجري والمجتمع','وثائقي كافيه الرئيسي','حملات جوائز التخصص'],t:['برو 92 يهيمن على مجال التخصص','هاف مليون يهيمن على مجال اللايف ستايل','محاصر بينهما']}},
+    { id:'cove', name:'كوف', color:'#5DCAA5', dir:'فني / إبداعي', followers:'متوسط', postsPerWeek:3,
+      palette:['#FFF4E0','#FFD080','#E05020'], fonts:'مرسوم يدوياً ومرح', lighting:'إضاءة رسومية زاهية',
+      pillars:[{name:'الحملات',pct:40,col:'#C9A84C'},{name:'الرسوم التوضيحية',pct:30,col:'#E07055'},{name:'الموسمي',pct:30,col:'#5DCAA5'}],
+      swot:{s:['أكثر أسلوب بصري إبداعي وفريد','الرسوم التوضيحية تميّزه بشكل حاد','نكهة شبابية طازجة ولا تُنسى'],w:['مصداقية قهوة أقل','يصعب إيصال جودة المنتج عبر الرسوم','جمهور متخصص محدود'],o:['ترخيص البضائع والملكية الفكرية','ريلز متحرك','تعاون مع رسامين سعوديين'],t:['أسلوب الرسم قد يبدو غير ناضج للمشترين الفاخرين','صعوبة الحفاظ على جودة الإنتاج']}},
+    { id:'ash', name:'آش كافيه', color:'#E07055', dir:'مجتمع وأصالة', followers:'متوسط', postsPerWeek:3,
+      palette:['#FF6B20','#FFF0E0','#1A0A00'], fonts:'عربي عريض + سان سيريف', lighting:'إضاءة منتج دافئة',
+      pillars:[{name:'الهوية السعودية',pct:40,col:'#C9A84C'},{name:'التغليف',pct:30,col:'#E07055'},{name:'التعاونات',pct:30,col:'#5DCAA5'}],
+      swot:{s:['أقوى هوية ثقافية سعودية','تغليف برتقالي أيقوني','جذور التصميم العربي تبدو أصيلة'],w:['استراتيجية المحتوى أقل وضوحاً','قصص المشروبات أضعف','أداء ريلز أضعف'],o:['حملات اليوم الوطني والمناسبات الثقافية','هيمنة المحتوى باللغة العربية','تعاون مع فنانين سعوديين'],t:['علامات أخرى تضيف هوية ثقافية','علامات قائمة على التغليف فقط تفتقر للعمق','البرتقالي قد يبدو قديماً']}},
+    { id:'locals', name:'لوكلز', color:'#C9A84C', dir:'مجتمع وأصالة', followers:'متوسط', postsPerWeek:3,
+      palette:['#F5EDD0','#C8A860','#2A1A08'], fonts:'سان سيريف بشري عفوي', lighting:'ضوء نهاري طبيعي في الكافيه',
+      pillars:[{name:'لحظات حقيقية',pct:40,col:'#C9A84C'},{name:'تحضير القهوة',pct:30,col:'#5DCAA5'},{name:'المجتمع',pct:20,col:'#7AAEE0'},{name:'العلامة التجارية',pct:10,col:'#B89FE0'}],
+      swot:{s:['الأكثر أصالة وإنسانية','هوية المكان الثالث قوية','طابع غير مؤسسي يبني الثقة'],w:['بصريات أقل لمعاناً تحدّ من الانتشار','لا محتوى موسمي بارز','يصعب تحقيق الدخل من هذه الهوية'],o:['سلسلة شخصية الباريستا','ريلز قصص العملاء','تغطية فعاليات المجتمع'],t:['علامات الأصالة تصل لمستوى ثابت بسرعة','صعوبة التوسع مع الحفاظ على الطابع']}},
+  ]
+};
+
+const STRINGS = {
+  en: {
+    title: 'Saudi Specialty Café — Instagram Benchmark Report',
+    sub: '11 accounts · Strategic intelligence dashboard · KSA market 2024–2025',
+    tabs: ['Content Pillars','SWOT','Post Frequency','Reel Hooks','Visual Identity','Gap Analysis','Beat Them','Content Plan','Viral Reels','Audience','Growth Tactics'],
+    tabIds: ['pillars','swot','freq','hooks','visual','gap','beat','plan','reels','seg','growth'],
+    h: {
+      pillars:'Content pillars matrix', swot:'SWOT analysis', freq:'Posting frequency comparison',
+      hooks:'Reel hook analysis', visual:'Visual identity breakdown', gap:'Competitor gap analysis',
+      beat:'"How to beat them" strategy', plan:'Recommended content plan — new KSA café brand',
+      reels:'Viral reel ideas', seg:'Detailed audience segmentation', growth:'Instagram growth tactics'
+    },
+    hooksIntro: 'Hook formats ranked by estimated Saudi market engagement performance.',
+    gapIntro: 'What no current Saudi café brand is doing well — your open territory.',
+    swotLabels: ['Strengths','Weaknesses','Opportunities','Threats'],
+    rec: 'Recommended pillars for a new brand',
+    recPillars: [
+      ['35%','Lifestyle & Identity','POV videos, morning ritual, café atmosphere. People share a feeling, not a drink.'],
+      ['30%','Coffee Craft','Origin stories, barista craft, ASMR preparation. Builds authority.'],
+      ['20%','Education & Story','Coffee facts, farm sourcing, flavor profiles. Only Brew92 does this — huge gap.'],
+      ['10%','Community','Events, collabs, customer features, cultural moments.'],
+      ['5%','Announcements','New drinks, openings. Kept minimal — announcements should feel like events.']
+    ],
+    visualScoreLabels: ['Consistency','Memorability','Authenticity','Shareability'],
+    visualScores: [
+      ['Very Strong','Strong','Medium','Medium','Strong','Very Strong','Medium','Medium'],
+      ['High','High','High','High','Medium','High','High','Medium'],
+      ['Low','Medium','High','Medium','High','Medium','High','High'],
+      ['Very High','Medium','Medium','High','Medium','Medium','Medium','Medium'],
+    ],
+    sectionLabels: { palette:'Color palette', fonts:'Typography style', lighting:'Lighting mood', dir:'Direction', ppw:'Posts per week', followers:'Followers', scores:'Visual scores vs market' },
+    freqSuffix: 'x / week',
+    freqBreakTitle: 'Format breakdown (estimated market average)',
+    freqBreakItems: [
+      ['Reels','55%','Algorithm-favored. Dominant and growing.'],
+      ['Static Posts','30%','Product launches, campaigns, branding.'],
+      ['Stories','15%','Polls, behind-the-scenes, daily moments.'],
+    ],
+    freqRecTitle: 'Recommended cadence for a new brand',
+    freqRec: 'Post <strong style="color:var(--text-main)">4–5x per week</strong>: 3 Reels + 1–2 static posts. Daily Stories (5–8 slides). Use Reels for reach, Stories for depth, static for brand consistency.',
+    hooks: [
+      {score:'Very High',col:'#C9A84C',title:'POV: You are the barista',ex:'"POV: your first customer of the day orders this..."'},
+      {score:'Very High',col:'#C9A84C',title:'ASMR beverage preparation',ex:'Ice clink, espresso pour, matcha whisk — no talking'},
+      {score:'High',col:'#5DCAA5',title:'Slow-motion pour reveal',ex:'Cream/milk pour in slow-mo over ice or dark espresso'},
+      {score:'High',col:'#5DCAA5',title:'"Rating my café\'s drinks" format',ex:'Barista honestly rates each drink on the menu'},
+      {score:'High',col:'#5DCAA5',title:'Before/After seasonal switch',ex:'"Summer menu is finally here — here\'s what changed"'},
+      {score:'High',col:'#5DCAA5',title:'Coffee origin storytelling',ex:'"This bean traveled 4,500km to reach your cup"'},
+      {score:'Medium',col:'#7AAEE0',title:'Café transformation / opening day',ex:'Time-lapse of café opening, setup, first customers'},
+      {score:'Medium',col:'#7AAEE0',title:'Staff personality reel',ex:'"Meet the person behind your morning coffee"'},
+      {score:'Medium',col:'#7AAEE0',title:'Trending audio lifestyle edit',ex:'Aesthetic clips cut to trending Saudi/Arabic music'},
+      {score:'Medium',col:'#7AAEE0',title:'Community event reel',ex:'Running club, art collab, local gathering coverage'},
+      {score:'Lower',col:'rgba(245,237,216,0.25)',title:'Pure product announcement',ex:'"New drink — now available"'},
+      {score:'Lower',col:'rgba(245,237,216,0.25)',title:'Static poster campaigns',ex:'Seasonal offer graphic without video'},
+    ],
+    gaps: [
+      ['Education','Only Brew92 educates. No one owns "coffee knowledge" at scale. Huge Reels series opportunity.'],
+      ['Founder story','Every brand hides its founders. A visible, relatable founder = trust + differentiation.'],
+      ['Documentary style','All brands are polished. Raw cinéma vérité content — no Saudi café does this at all.'],
+      ['TikTok native','Everyone is Instagram-first. TikTok-first strategy = empty space with younger audiences.'],
+      ['Barista as celebrity','Barista personalities are hidden. A barista-fronted account would be distinctive.'],
+      ['Customer stories','No one features customers meaningfully. Mini-documentary on regulars = strong community signal.'],
+      ['Sustainability','No Saudi café brand owns the ethical/sustainable sourcing narrative. Strong Gen Z opportunity.'],
+      ['Male audience','Most brands skew feminine. A premium brand for the male specialty coffee drinker is wide open.'],
+      ['Cross-format','No brand runs Podcast + Instagram + TikTok together. Multi-platform ecosystem = moat.'],
+      ['Arabic language','Most brands post English or bilingual. Full Arabic-first content strategy is underused.'],
+    ],
+    beat: [
+      ['Out-educate Brew92','Brew92 owns specialty authority but education is inconsistent. Launch a weekly "Coffee School" Reel series. Own the educational voice. People follow expertise.'],
+      ['Out-humanize Locals','Locals has community feel but no star personalities. Build a cast: a named barista, a founder, a recurring customer. Give people characters to follow.'],
+      ['Out-create Cove','Cove is creative but illustration-only. Combine illustration + cinematic video + real storytelling. Cove has the style; you bring the depth.'],
+      ['Out-feel Half Million','Half Million is lifestyle but over-polished. Show real moments — a bad pour, a busy morning, a quiet afternoon. Authenticity beats perfection.'],
+      ['Out-community Sculpture','Sculpture does events. Go further: monthly cultural series, Saudi artist collabs, knowledge nights. Events → content → community loop.'],
+      ['Own what nobody owns','Male specialty aesthetic. Full Arabic-first content. Founder-fronted storytelling. Sustainable sourcing. Pick one gap and go all in.'],
+      ['Be TikTok-native first','Every competitor is Instagram-first. TikTok-first with native trending formats reaches an audience nobody in Saudi café space targets seriously.'],
+      ['Publish more than competitors','Most brands post 3–4x/week. Commit to 6–7x cross-platform. Volume + quality beats volume alone — but volume alone beats most competitors here.'],
+    ],
+    plan: {
+      summary: '4 Reels + 2 Static + Daily Stories = ~35–40 pieces of content per month. Reels for reach, Static for identity, Stories for depth and retention.',
+      days: [
+        {day:'Monday',posts:[{time:'8am',type:'Reel',col:'#C9A84C',desc:'Morning ritual — barista POV opening the café'},{time:'6pm',type:'Story',col:'#5DCAA5',desc:'Poll: "What are you ordering today?"'}]},
+        {day:'Tuesday',posts:[{time:'12pm',type:'Static',col:'#7AAEE0',desc:'Product beauty shot — hero drink of the week'}]},
+        {day:'Wednesday',posts:[{time:'10am',type:'Reel',col:'#C9A84C',desc:'"Coffee School" — one origin fact, 30 seconds, Arabic + English'},{time:'6pm',type:'Story',col:'#5DCAA5',desc:'Behind-the-scenes — roasting or delivery day'}]},
+        {day:'Thursday',posts:[{time:'3pm',type:'Reel',col:'#C9A84C',desc:'ASMR drink preparation — slow, no talking, clean sound'}]},
+        {day:'Friday',posts:[{time:'11am',type:'Static',col:'#7AAEE0',desc:'Community/cultural moment — Friday aesthetic or collab'},{time:'8pm',type:'Story',col:'#5DCAA5',desc:'Q&A — "Ask the barista anything"'}]},
+        {day:'Saturday',posts:[{time:'10am',type:'Reel',col:'#C9A84C',desc:'Staff/founder personality — casual, warm, relatable'},{time:'2pm',type:'Story',col:'#5DCAA5',desc:'Customer re-share + thank-you mention'}]},
+        {day:'Sunday',posts:[{time:'9am',type:'Reel',col:'#C9A84C',desc:'Weekly highlight reel / week in the café montage'}]},
+      ]
+    },
+    reels: [
+      {n:'01',title:'The 4am open',hook:'"Nobody sees how the café wakes up. I filmed the whole thing."',why:'Time-restricted POV. Curiosity + authenticity. Outperforms polished product content 3:1.'},
+      {n:'02',title:'Blind coffee taste test — Saudi vs Ethiopian vs Colombian',hook:'"I gave our customers 3 coffees and they couldn\'t tell which cost 5x more."',why:'Challenge format. Shareable opinion trigger. Generates comments and debate.'},
+      {n:'03',title:'This is what happens to your bean before it reaches you',hook:'"From a farm in Ethiopia to your cup in Riyadh — 6 months in 60 seconds."',why:'Educational storytelling. High save rate. Builds deep brand authority.'},
+      {n:'04',title:'ASMR: making every drink on our menu',hook:'No voiceover. Just sound. 3 minutes of perfect café sounds.',why:'ASMR highest watch-time in F&B. Accounts for 30%+ of top Reels in food/beverage.'},
+      {n:'05',title:'I let a customer design our next seasonal drink',hook:'"She had no idea what she was doing. The drink was incredible."',why:'Community participation. Customer becomes content hero. Massive shareability + loyalty.'},
+      {n:'06',title:'Rating Saudi café drinks I didn\'t make',hook:'"I tried every matcha in Riyadh. Here\'s the honest list."',why:'Controversy + honesty = trust. First brand to do this owns the "honest café voice" niche.'},
+      {n:'07',title:'What your coffee order says about you',hook:'"Flat white people are always early. Matcha people are always late."',why:'Identity-based sharing. People tag friends. Almost always goes viral in F&B.'},
+      {n:'08',title:'Day in the life of our head barista',hook:'"He makes 300 coffees a day. Nobody knows his name. Until now."',why:'Human interest. People follow people. Barista becomes a mini-celebrity for the brand.'},
+      {n:'09',title:'The drink we almost put on the menu (but didn\'t)',hook:'"We tested 12 versions. 11 were disasters. Here\'s what went wrong."',why:'Behind-the-scenes failure content outperforms success content. Authenticity signal.'},
+      {n:'10',title:'Saudi café playlist — study edition',hook:'"We asked 500 customers what they listen to here. This is the result."',why:'Shareable community output. Cross-promotes on Spotify. Playlist = free discovery.'},
+    ],
+    segs: [
+      {name:'Gen Z Saudi women',pct:'32%',col:'#C9A84C',desc:'Age 18–26. Matcha, aesthetic drinks, pastel content, trend-first. High shareability, low loyalty. Follow for aesthetics.'},
+      {name:'Millennial professionals',pct:'24%',col:'#5DCAA5',desc:'Age 27–38. Specialty coffee interested, quality-focused, willing to pay premium. Follow for expertise.'},
+      {name:'Saudi youth (male)',pct:'20%',col:'#7AAEE0',desc:'Age 20–30. Underserved segment. Follow community-first brands. Sports, culture, authenticity. Strong word-of-mouth.'},
+      {name:'Gen Z youth (mixed)',pct:'14%',col:'#B89FE0',desc:'Age 16–22. TikTok-native. Discovery-mode. Only engages with viral formats and trending sounds.'},
+      {name:'Expats & internationals',pct:'6%',col:'#E07055',desc:'Looking for specialty quality benchmarks. High purchase intent. Responds to origin stories and craft.'},
+      {name:'Influencers & creators',pct:'4%',col:'#E08AB5',desc:'Collab opportunity. They amplify — not primary followers. Content must be photogenic enough to reshare.'},
+    ],
+    growth: [
+      ['Reel-first algorithm play','Post Reels before 9am local time. First 30 minutes of engagement is the algorithm\'s test window. Reply to every comment in the first hour.'],
+      ['Strategic hashtag layering','Mix 3 sizes: 2 mega (#قهوة, #كافيه), 4 mid (#كافيه_الرياض, #specialty_coffee_ksa), 4 micro (brand-specific). No more than 10 total.'],
+      ['Save-rate optimization','Educational content (Coffee School series) is saved 4x more than lifestyle. Saves signal value to algorithm — next post gets boosted distribution.'],
+      ['Collab posts with micro-influencers','Target 10K–80K Saudi food/lifestyle accounts. Collab posts reach both audiences. Better ROI than mega-influencers for authenticity.'],
+      ['Story engagement loops','Daily Stories with polls and questions. High story engagement raises reach on next Feed post by 15–25%. Most brands ignore Stories as a reach tool.'],
+      ['Cross-content repurposing','Each Reel → trimmed for TikTok → stills extracted for carousel → key quote for Story. One shoot = 4 pieces of content across platforms.'],
+      ['Community UGC campaigns','Create a branded hashtag. Invite customers to post. Feature the best weekly. UGC = free content + social proof + reach multiplier.'],
+      ['Peak time targeting','Saudi Instagram peaks: 12pm–2pm (lunch) and 8pm–11pm (evening). Post Reels at 7:30pm Thu–Sat for maximum weekend reach.'],
+      ['Comment seeding','First 5 comments on any post determine the thread tone. Have team members ask a genuine question immediately after posting to seed discussion.'],
+      ['Location tag strategy','Tag the specific neighborhood, not just the city. Local discovery is underused. Customers searching "Riyadh North" find less-tagged content more easily.'],
+    ],
+    reelLabel: 'Idea',
+  },
+  ar: {
+    title: 'تقرير المقارنة المعيارية — كافيهات السعودية على إنستغرام',
+    sub: '١١ حساباً · لوحة تحليل استراتيجي · السوق السعودي ٢٠٢٤–٢٠٢٥',
+    tabs: ['ركائز المحتوى','تحليل SWOT','تكرار النشر','خطافات الريلز','الهوية البصرية','تحليل الفجوات','كيف تتفوق عليهم','خطة المحتوى','أفكار ريلز فيروسية','الجمهور المستهدف','تكتيكات النمو'],
+    tabIds: ['pillars','swot','freq','hooks','visual','gap','beat','plan','reels','seg','growth'],
+    h: {
+      pillars:'مصفوفة ركائز المحتوى', swot:'تحليل SWOT لكل علامة تجارية', freq:'مقارنة تكرار النشر',
+      hooks:'تحليل خطافات الريلز', visual:'تفصيل الهوية البصرية', gap:'تحليل الفجوات التنافسية',
+      beat:'استراتيجية التفوق على المنافسين', plan:'خطة المحتوى الموصى بها — علامة كافيه جديدة في السعودية',
+      reels:'أفكار ريلز فيروسية', seg:'تقسيم الجمهور المستهدف', growth:'تكتيكات النمو على إنستغرام'
+    },
+    hooksIntro: 'أنماط الخطافات مرتبة حسب الأداء التقديري في السوق السعودي.',
+    gapIntro: 'ما لا يفعله أي كافيه سعودي حالياً — مساحتك المفتوحة.',
+    swotLabels: ['نقاط القوة','نقاط الضعف','الفرص','التهديدات'],
+    rec: 'الركائز الموصى بها لعلامة جديدة',
+    recPillars: [
+      ['٣٥٪','هوية ولايف ستايل','فيديوهات POV، طقوس الصباح، أجواء الكافيه. الناس يشاركون المشاعر لا المشروبات.'],
+      ['٣٠٪','حرفة القهوة','قصص الأصول، مهارة الباريستا، ريلز ASMR. يبني المصداقية.'],
+      ['٢٠٪','التعليم والقصة','حقائق القهوة، مصادر المزارع، ملفات النكهة. فجوة ضخمة لا يملأها سوى برو ٩٢.'],
+      ['١٠٪','المجتمع','الفعاليات، التعاونات، تميّز العملاء، اللحظات الثقافية.'],
+      ['٥٪','الإعلانات','مشروبات جديدة، افتتاحات، إطلاقات موسمية. تُبقى في الحد الأدنى.']
+    ],
+    visualScoreLabels: ['الاتساق','التميّز','الأصالة','قابلية المشاركة'],
+    visualScores: [
+      ['قوي جداً','قوي','متوسط','متوسط','قوي','قوي جداً','متوسط','متوسط'],
+      ['عالٍ','عالٍ','عالٍ','عالٍ','متوسط','عالٍ','عالٍ','متوسط'],
+      ['منخفض','متوسط','عالٍ','متوسط','عالٍ','متوسط','عالٍ','عالٍ'],
+      ['مرتفع جداً','متوسط','متوسط','عالٍ','متوسط','متوسط','متوسط','متوسط'],
+    ],
+    sectionLabels: { palette:'لوحة الألوان', fonts:'أسلوب الخطوط', lighting:'مزاج الإضاءة', dir:'التوجه', ppw:'منشورات أسبوعياً', followers:'المتابعون', scores:'تقييم الهوية البصرية مقارنة بالسوق' },
+    freqSuffix: 'x في الأسبوع',
+    freqBreakTitle: 'توزيع أنواع المحتوى (متوسط السوق التقديري)',
+    freqBreakItems: [
+      ['الريلز','٥٥٪','مفضّل من الخوارزمية. في ازدياد مستمر.'],
+      ['المنشورات الثابتة','٣٠٪','إطلاق منتجات، حملات، هوية علامة.'],
+      ['القصص','١٥٪','استطلاعات، خلف الكواليس، لحظات يومية.'],
+    ],
+    freqRecTitle: 'الإيقاع الموصى به لعلامة جديدة',
+    freqRec: 'انشر <strong style="color:var(--text-main)">٤–٥ مرات أسبوعياً</strong>: ٣ ريلز + ١–٢ منشور ثابت. قصص يومية (٥–٨ شرائح). الريلز للوصول، القصص للعمق، المنشورات الثابتة للهوية.',
+    hooks: [
+      {score:'مرتفع جداً',col:'#C9A84C',title:'POV: أنت الباريستا',ex:'"POV: أول زبون يطلب هذا الصباح..."'},
+      {score:'مرتفع جداً',col:'#C9A84C',title:'تحضير المشروب بأسلوب ASMR',ex:'صوت الثلج، صبّ الإسبريسو، خفق الماتشا — بدون كلام'},
+      {score:'مرتفع',col:'#5DCAA5',title:'كشف الصبّ بالسلو موشن',ex:'صبّ الكريمة ببطء على الثلج أو الإسبريسو الداكن'},
+      {score:'مرتفع',col:'#5DCAA5',title:'فورمات "أقيّم مشروبات كافيهنا"',ex:'الباريستا يقيّم كل مشروب في القائمة بصدق'},
+      {score:'مرتفع',col:'#5DCAA5',title:'قبل وبعد التبديل الموسمي',ex:'"القائمة الصيفية وصلت أخيراً — إليك ما تغيّر"'},
+      {score:'مرتفع',col:'#5DCAA5',title:'سرد قصة أصل القهوة',ex:'"هذه الحبة سافرت ٤٥٠٠ كيلومتر لتصل لكوبك"'},
+      {score:'متوسط',col:'#7AAEE0',title:'تحول الكافيه / يوم الافتتاح',ex:'فيديو تايم لابس لافتتاح الكافيه وأول الزبائن'},
+      {score:'متوسط',col:'#7AAEE0',title:'ريل شخصية الموظف',ex:'"تعرف على الشخص خلف قهوة صباحك"'},
+      {score:'متوسط',col:'#7AAEE0',title:'مونتاج لايف ستايل على صوت ترند',ex:'مقاطع جمالية مع موسيقى سعودية أو عربية ترند'},
+      {score:'متوسط',col:'#7AAEE0',title:'ريل فعالية مجتمعية',ex:'تغطية نادي الجري، تعاون فني، تجمع محلي'},
+      {score:'أقل',col:'rgba(245,237,216,0.25)',title:'إعلان منتج مباشر',ex:'"مشروب جديد — متوفر الآن"'},
+      {score:'أقل',col:'rgba(245,237,216,0.25)',title:'حملات بوستر ثابت',ex:'جرافيك عرض موسمي بدون فيديو'},
+    ],
+    gaps: [
+      ['التعليم','برو ٩٢ فقط يثقّف. لا أحد يملك "معرفة القهوة" على نطاق واسع. فرصة ضخمة لسلسلة ريلز.'],
+      ['قصة المؤسس','كل العلامات تخفي مؤسسيها. مؤسس ظاهر وقابل للتواصل = ثقة + تميّز حقيقي.'],
+      ['أسلوب وثائقي','كل العلامات مصقولة. محتوى خام وحقيقي — لا كافيه سعودي يفعل هذا أبداً.'],
+      ['TikTok أصيل','الجميع مع إنستغرام أولاً. استراتيجية TikTok-first = مساحة فارغة تماماً.'],
+      ['الباريستا كنجم','شخصيات الباريستا مخفية. حساب يُبرز باريستا سيكون مميزاً وقابلاً للمشاركة.'],
+      ['قصص العملاء','لا أحد يُبرز العملاء بشكل حقيقي. ميني وثائقي عن الزبائن الدائمين = إشارة مجتمع قوية.'],
+      ['الاستدامة','لا علامة كافيه سعودية تملك روايتها الأخلاقية والمستدامة. فرصة قوية مع جيل Z.'],
+      ['الجمهور الذكوري','معظم العلامات تميل للجمهور الأنثوي. علامة فاخرة لمحبي القهوة المتخصصة الذكور مفتوحة تماماً.'],
+      ['متعدد المنصات','لا علامة تشغّل Podcast + إنستغرام + TikTok معاً. منظومة محتوى متعددة المنصات = ميزة دفاعية.'],
+      ['المحتوى العربي أولاً','معظم العلامات تنشر بالإنجليزية أو ثنائية اللغة. استراتيجية عربية خالصة غير مستغلة.'],
+    ],
+    beat: [
+      ['تفوّق على برو ٩٢ في التعليم','برو ٩٢ يملك سلطة التخصص لكن التعليم غير منتظم. أطلق سلسلة ريلز أسبوعية "مدرسة القهوة". امتلك الصوت التثقيفي. الناس يتابعون الخبراء.'],
+      ['تفوّق على لوكلز في الإنسانية','لوكلز لديهم طابع مجتمعي لكن بلا شخصيات بارزة. ابنِ طاقماً: باريستا باسم، مؤسس، زبون متكرر. أعطِ الناس شخصيات ليتابعوها.'],
+      ['تفوّق على كوف في الإبداع','كوف إبداعي لكن قائم على الرسوم فقط. ادمج الرسوم + الفيديو السينمائي + السرد الحقيقي. كوف يملك الأسلوب، أنت تملك العمق.'],
+      ['تفوّق على هاف مليون في الشعور','هاف مليون لايف ستايل لكن مُصقَّل جداً. أظهر اللحظات الحقيقية — صبّة فاشلة، صباح مزدحم، بعد ظهر هادئ. الأصالة تتفوق على الكمال.'],
+      ['تفوّق على سكلبتشر في المجتمع','سكلبتشر ينظّم فعاليات. اذهب أبعد: سلسلة ثقافية شهرية، تعاونات مع فنانين سعوديين، ليالي معرفة. الفعاليات → محتوى → دورة مجتمع.'],
+      ['امتلك ما لا يملكه أحد','الجمالية الذكورية للقهوة المتخصصة. محتوى عربي خالص. سرد يتصدره المؤسس. رواية المصدر المستدام. اختر فجوة واحدة واذهب بكل قوتك.'],
+      ['كن TikTok-native أولاً','كل منافس مع إنستغرام أولاً. استراتيجية TikTok-first بفورمات أصيلة ترند تصل لجمهور لا يستهدفه أي كافيه سعودي بجدية.'],
+      ['انشر أكثر من المنافسين','معظم العلامات تنشر ٣–٤ مرات أسبوعياً. التزم بـ ٦–٧ مرات عبر المنصات. الكمية + الجودة تتفوق على الكمية وحدها — لكن الكمية وحدها تتفوق على معظم المنافسين هنا.'],
+    ],
+    plan: {
+      summary: '٤ ريلز + ٢ منشور ثابت + قصص يومية = ~٣٥–٤٠ قطعة محتوى شهرياً. الريلز للوصول، الثابت للهوية، القصص للعمق والاحتفاظ بالجمهور.',
+      days: [
+        {day:'الأحد',posts:[{time:'٨ ص',type:'ريلز',col:'#C9A84C',desc:'طقوس الصباح — POV للباريستا يفتح الكافيه'},{time:'٦ م',type:'قصة',col:'#5DCAA5',desc:'استطلاع: "ماذا ستطلب اليوم؟"'}]},
+        {day:'الاثنين',posts:[{time:'١٢ ظ',type:'ثابت',col:'#7AAEE0',desc:'صورة جمالية للمنتج — المشروب البطولي للأسبوع'}]},
+        {day:'الثلاثاء',posts:[{time:'١٠ ص',type:'ريلز',col:'#C9A84C',desc:'"مدرسة القهوة" — حقيقة عن الأصول، ٣٠ ثانية، عربي وإنجليزي'},{time:'٦ م',type:'قصة',col:'#5DCAA5',desc:'خلف الكواليس — يوم التحميص أو التوصيل'}]},
+        {day:'الأربعاء',posts:[{time:'٣ م',type:'ريلز',col:'#C9A84C',desc:'تحضير مشروب ASMR — بطيء، بدون كلام، صوت نظيف'}]},
+        {day:'الخميس',posts:[{time:'٨ م',type:'ريلز',col:'#C9A84C',desc:'شخصية الموظف / المؤسس — عفوي، دافئ، قابل للتواصل'},{time:'١١ م',type:'قصة',col:'#5DCAA5',desc:'إعادة نشر زبون + إشارة شكر'}]},
+        {day:'الجمعة',posts:[{time:'١١ ص',type:'ثابت',col:'#7AAEE0',desc:'لحظة مجتمعية / ثقافية — جماليات الجمعة أو تعاون'},{time:'٩ م',type:'قصة',col:'#5DCAA5',desc:'أسئلة وأجوبة — "اسأل الباريستا أي شيء"'}]},
+        {day:'السبت',posts:[{time:'٩ ص',type:'ريلز',col:'#C9A84C',desc:'ريل تلخيص الأسبوع / مونتاج أسبوع في الكافيه'}]},
+      ]
+    },
+    reels: [
+      {n:'٠١',title:'الفتح الرابعة صباحاً',hook:'"لا أحد يرى كيف يستيقظ الكافيه. صوّرت كل شيء."',why:'POV محدود بالوقت. فضول + أصالة. يتفوق على محتوى المنتج المصقول بنسبة ٣:١.'},
+      {n:'٠٢',title:'اختبار القهوة العمياء — سعودي vs إثيوبي vs كولومبي',hook:'"أعطيت زبائننا ٣ قهوات ولم يعرفوا أي منها يكلف ٥ أضعاف."',why:'فورمات تحدي. محفّز رأي قابل للمشاركة. يولّد تعليقات ونقاشات.'},
+      {n:'٠٣',title:'هذا ما يحدث لحبة القهوة قبل أن تصلك',hook:'"من مزرعة في إثيوبيا إلى كوبك في الرياض — ٦ أشهر في ٦٠ ثانية."',why:'سرد تعليمي. معدل حفظ عالٍ. يبني سلطة علامة عميقة.'},
+      {n:'٠٤',title:'ASMR: تحضير كل مشروب في قائمتنا',hook:'بدون صوت بشري. فقط أصوات. ٣ دقائق من أصوات الكافيه المثالية.',why:'ASMR أعلى وقت مشاهدة في فئة المأكولات والمشروبات. يمثّل ٣٠٪+ من أفضل الريلز في هذه الفئة.'},
+      {n:'٠٥',title:'تركت زبونة تصمّم مشروبنا الموسمي القادم',hook:'"لم تكن تعرف ماذا تفعل. المشروب كان مذهلاً."',why:'مشاركة مجتمعية. الزبون يصبح بطل المحتوى. قابلية مشاركة هائلة + ولاء.'},
+      {n:'٠٦',title:'أقيّم مشروبات كافيهات سعودية لم أصنعها',hook:'"جرّبت كل ماتشا في الرياض. إليك القائمة الصادقة."',why:'جدل + صدق = ثقة. أول علامة تفعل هذا تملك مجال "الصوت الكافيه الصادق".'},
+      {n:'٠٧',title:'ماذا يقول طلب قهوتك عنك',hook:'"البيانات وصلت. أصحاب الفلات وايت دائماً مبكرون. أصحاب الماتشا دائماً متأخرون."',why:'مشاركة قائمة على الهوية. الناس يُشيرون للأصدقاء. يصبح فيروسياً في F&B تقريباً دائماً.'},
+      {n:'٠٨',title:'يوم في حياة باريستانا الرئيسي',hook:'"يصنع ٣٠٠ قهوة يومياً. لا أحد يعرف اسمه. حتى الآن."',why:'اهتمام إنساني. الناس يتابعون البشر. الباريستا يصبح نجماً مصغراً للعلامة.'},
+      {n:'٠٩',title:'المشروب الذي كاد أن يدخل القائمة (لكن لم يدخل)',hook:'"اختبرنا ١٢ نسخة. ١١ منها كانت كوارث. إليك ما حدث."',why:'محتوى الفشل خلف الكواليس يتفوق على محتوى النجاح. إشارة أصالة.'},
+      {n:'١٠',title:'بلايلست كافيه سعودي — إصدار المذاكرة',hook:'"سألنا ٥٠٠ زبون ماذا يسمعون في كافيهنا. هذه النتيجة."',why:'مُخرج مجتمعي قابل للمشاركة. يُروّج على Spotify وApple Music. البلايلست = اكتشاف مجاني مستمر.'},
+    ],
+    segs: [
+      {name:'فتيات سعوديات جيل Z',pct:'٣٢٪',col:'#C9A84C',desc:'العمر ١٨–٢٦. ماتشا، مشروبات جمالية، محتوى باستيل، مواكبة الترندات. قابلية مشاركة عالية، ولاء منخفض. يتابعون للجماليات.'},
+      {name:'مهنيون من الجيل الألفي',pct:'٢٤٪',col:'#5DCAA5',desc:'العمر ٢٧–٣٨. مهتمون بالقهوة المتخصصة، يركزون على الجودة، مستعدون لدفع فاخر. يتابعون للخبرة.'},
+      {name:'شباب سعودي (ذكور)',pct:'٢٠٪',col:'#7AAEE0',desc:'العمر ٢٠–٣٠. شريحة غير مُخدَّمة. يتابعون العلامات المجتمعية. رياضة، ثقافة، أصالة. كلام شفهي قوي.'},
+      {name:'جيل Z (مختلط)',pct:'١٤٪',col:'#B89FE0',desc:'العمر ١٦–٢٢. TikTok-native. في وضع الاكتشاف. انتباه قصير. يتفاعل فقط مع الفورمات الفيروسية والأصوات الترند.'},
+      {name:'مقيمون وأجانب',pct:'٦٪',col:'#E07055',desc:'يبحثون عن مرجع جودة للقهوة المتخصصة. نية شراء عالية. يستجيبون لقصص الأصول والحرفة.'},
+      {name:'منشئو محتوى ومؤثرون',pct:'٤٪',col:'#E08AB5',desc:'فرصة تعاون. هم يُضخّمون — ليسوا المتابعين الأساسيين. المحتوى يجب أن يكون جذاباً بما يكفي لإعادة نشره.'},
+    ],
+    growth: [
+      ['الريلز أولاً مع الخوارزمية','انشر الريلز قبل الساعة ٩ صباحاً بالتوقيت المحلي. أول ٣٠ دقيقة من التفاعل هي نافذة اختبار الخوارزمية. ردّ على كل تعليق في الساعة الأولى.'],
+      ['طبقات الهاشتاق الاستراتيجية','امزج ٣ أحجام: ٢ ضخم (#قهوة، #كافيه)، ٤ متوسط (#كافيه_الرياض، #specialty_coffee_ksa)، ٤ صغير (خاص بالعلامة). لا تتجاوز ١٠ هاشتاقات.'],
+      ['تحسين معدل الحفظ','المحتوى التعليمي (سلسلة مدرسة القهوة) يُحفظ ٤ أضعاف اللايف ستايل. الحفظ يُشير للخوارزمية بالقيمة — المنشور التالي يحصل على توزيع أوسع مرتين.'],
+      ['منشورات تعاون مع مؤثري الميكرو','استهدف الحسابات السعودية (١٠K–٨٠K) في الطعام واللايف ستايل. منشورات التعاون تصل لجمهوريكما. عائد أفضل من المؤثرين الكبار للأصالة.'],
+      ['حلقات تفاعل القصص','قصص يومية مع استطلاعات وأسئلة. تفاعل القصص العالي يرفع وصول المنشور التالي بـ ١٥–٢٥٪. معظم العلامات تتجاهل القصص كأداة وصول.'],
+      ['إعادة تدوير المحتوى عبر المنصات','كل ريلز → مقطّر لـ TikTok → صور ثابتة مستخرجة للكاروسيل → اقتباس مهم للقصة. تصوير واحد = ٤ قطع محتوى عبر المنصات.'],
+      ['حملات UGC مجتمعية','أنشئ هاشتاق علامة خاص. ادعُ الزبائن للنشر. اعرض الأفضل أسبوعياً. UGC = محتوى مجاني + دليل اجتماعي + مضاعف وصول.'],
+      ['استهداف وقت الذروة','إنستغرام السعودي يبلغ ذروته: ١٢ ظ–٢ م (الغداء) و٨ م–١١ م (المساء). انشر الريلز الساعة ٧:٣٠ م الخميس–السبت لأقصى وصول في نهاية الأسبوع.'],
+      ['زرع التعليقات','أول ٥ تعليقات على أي منشور تحدد لهجة المناقشة. اجعل أعضاء الفريق يطرحون سؤالاً حقيقياً فور النشر لزرع الحوار.'],
+      ['استراتيجية العلامة الجغرافية','علّم الحي تحديداً لا المدينة فقط. الاكتشاف المحلي غير مستغل. الزبائن الذين يبحثون عن "شمال الرياض" يجدون المحتوى الأقل تعليماً بسهولة أكبر.'],
+    ],
+    reelLabel: 'فكرة',
+  }
+};
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let lang = 'en';
+const selected = { pillars:'halfmillion', swot:'halfmillion', visual:'halfmillion' };
+
+/* ══════════════════════════════════════════════
+   LANGUAGE SWITCH
+══════════════════════════════════════════════ */
+function setLang(l) {
+  lang = l;
+  const root = document.getElementById('root');
+  root.lang = l;
+  root.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('btn-ar').classList.toggle('active', l === 'ar');
+
+  const S = STRINGS[l];
+  document.getElementById('header-title').textContent = S.title;
+  document.getElementById('header-sub').textContent = S.sub;
+  document.getElementById('hooks-intro').textContent = S.hooksIntro;
+  document.getElementById('gap-intro').textContent = S.gapIntro;
+
+  // Update heading texts
+  Object.entries(S.h).forEach(([k, v]) => {
+    const el = document.getElementById('h-' + k);
+    if (el) el.textContent = v;
+  });
+
+  // Rebuild nav
+  buildNav();
+
+  // Rebuild brand selects and re-render
+  makeBrandSelect('pillar-brands','pillars',renderPillars);
+  makeBrandSelect('swot-brands','swot',renderSWOT);
+  makeBrandSelect('visual-brands','visual',renderVisual);
+  renderPillars(selected.pillars);
+  renderSWOT(selected.swot);
+  renderVisual(selected.visual);
+  renderFreq();
+  renderHooks();
+  renderGap();
+  renderBeat();
+  renderPlan();
+  renderReels();
+  renderSeg();
+  renderGrowth();
+}
+
+/* ══════════════════════════════════════════════
+   NAV
+══════════════════════════════════════════════ */
+function buildNav() {
+  const S = STRINGS[lang];
+  const nav = document.getElementById('nav');
+  const activeTabId = document.querySelector('.tab.active')?.id || 'pillars';
+  nav.innerHTML = '';
+  S.tabs.forEach((label, i) => {
+    const id = S.tabIds[i];
+    const btn = document.createElement('button');
+    btn.textContent = label;
+    if (id === activeTabId) btn.classList.add('active');
+    btn.onclick = () => showTab(id, btn);
+    nav.appendChild(btn);
+  });
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ══════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════ */
+function getBrands() { return BRANDS[lang]; }
+function getBrand(id) { return getBrands().find(b => b.id === id); }
+
+function makeBrandSelect(containerId, key, renderFn) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  getBrands().forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'brand-btn' + (selected[key] === b.id ? ' active' : '');
+    btn.textContent = b.name;
+    btn.onclick = () => {
+      selected[key] = b.id;
+      c.querySelectorAll('.brand-btn').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderFn(b.id);
+    };
+    c.appendChild(btn);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   RENDER FUNCTIONS
+══════════════════════════════════════════════ */
+function renderPillars(id) {
+  const b = getBrand(id);
+  const S = STRINGS[lang];
+  document.getElementById('pillar-content').innerHTML = `
+    <div class="card gold-border" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <span style="font-size:15px">${b.name}</span>
+        <span class="pill pill-gold">${b.dir}</span>
+      </div>
+      ${b.pillars.map(p=>`
+        <div class="bar-wrap">
+          <div class="bar-label"><span>${p.name}</span><span>${p.pct}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${p.pct}%;background:${p.col}"></div></div>
+        </div>`).join('')}
+    </div>
+    <div class="sep"></div>
+    <p class="section-title">${S.rec}</p>
+    <div class="grid-3">
+      ${S.recPillars.map(([pct,title,desc])=>`<div class="pillar-card"><div class="pillar-title">${title}</div><div class="pillar-pct">${pct}</div><p class="pillar-desc">${desc}</p></div>`).join('')}
+    </div>`;
+}
+
+function renderSWOT(id) {
+  const b = getBrand(id);
+  const s = b.swot;
+  const [sL,wL,oL,tL] = STRINGS[lang].swotLabels;
+  document.getElementById('swot-content').innerHTML = `
+    <div style="margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:15px">${b.name}</span>
+      <span class="pill pill-gold">${b.dir}</span>
+    </div>
+    <div class="swot-grid">
+      <div class="swot-box swot-s"><h4>${sL}</h4><ul>${s.s.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="swot-box swot-w"><h4>${wL}</h4><ul>${s.w.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="swot-box swot-o"><h4>${oL}</h4><ul>${s.o.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="swot-box swot-t"><h4>${tL}</h4><ul>${s.t.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    </div>`;
+}
+
+function renderVisual(id) {
+  const b = getBrand(id);
+  const S = STRINGS[lang];
+  const scores = S.visualScores;
+  const scoreLabels = S.visualScoreLabels;
+  const sl = S.sectionLabels;
+  const idx = getBrands().findIndex(x=>x.id===id);
+  document.getElementById('visual-content').innerHTML = `
+    <div class="card gold-border" style="margin-bottom:12px">
+      <div style="margin-bottom:12px"><span style="font-size:15px">${b.name}</span></div>
+      <div class="grid-2">
+        <div>
+          <p class="section-title">${sl.palette}</p>
+          <div style="display:flex;gap:8px;margin-bottom:14px">${b.palette.map(c=>`<div style="width:38px;height:38px;border-radius:6px;background:${c};border:0.5px solid rgba(255,255,255,0.1)"></div>`).join('')}</div>
+          <p class="section-title">${sl.fonts}</p>
+          <p class="muted">${b.fonts}</p>
+          <p class="section-title" style="margin-top:12px">${sl.lighting}</p>
+          <p class="muted">${b.lighting}</p>
+        </div>
+        <div>
+          <p class="section-title">${sl.dir}</p>
+          <span class="pill pill-gold">${b.dir}</span>
+          <p class="section-title" style="margin-top:14px">${sl.ppw}</p>
+          <p style="font-size:22px;color:var(--gold)">${b.postsPerWeek}</p>
+          <p class="section-title" style="margin-top:12px">${sl.followers}</p>
+          <p style="font-size:14px">${b.followers}</p>
+        </div>
+      </div>
+    </div>
+    <p class="section-title">${sl.scores}</p>
+    <div class="grid-4">${scores.map((vals,si)=>`<div class="card"><p class="section-title">${scoreLabels[si]}</p><p style="font-size:13px">${vals[idx]||'—'}</p></div>`).join('')}</div>`;
+}
+
+function renderFreq() {
+  const S = STRINGS[lang];
+  document.getElementById('freq-content').innerHTML = `
+    <div style="margin-bottom:20px">
+      ${getBrands().map(b=>`<div class="bar-wrap">
+        <div class="bar-label"><span style="min-width:120px;display:inline-block">${b.name}</span><span>${b.postsPerWeek}${S.freqSuffix}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${b.postsPerWeek/7*100}%;background:${b.color}"></div></div>
+      </div>`).join('')}
+    </div>
+    <div class="sep"></div>
+    <p class="section-title">${S.freqBreakTitle}</p>
+    <div class="grid-3">
+      ${S.freqBreakItems.map(([t,p,d])=>`<div class="card"><p class="section-title">${t}</p><p style="font-size:22px;color:var(--gold)">${p}</p><p class="muted">${d}</p></div>`).join('')}
+    </div>
+    <div class="sep"></div>
+    <p class="section-title">${S.freqRecTitle}</p>
+    <div class="card gold-border"><p class="muted">${S.freqRec}</p></div>`;
+}
+
+function renderHooks() {
+  const hooks = STRINGS[lang].hooks;
+  document.getElementById('hooks-content').innerHTML = hooks.map(h=>`
+    <div class="hook-row">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div>
+          <div class="hook-title">${h.title}</div>
+          <div class="hook-ex">${h.ex}</div>
+        </div>
+        <span class="pill" style="background:rgba(255,255,255,0.04);color:${h.col};border:0.5px solid ${h.col};flex-shrink:0">${h.score}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderGap() {
+  const gaps = STRINGS[lang].gaps;
+  document.getElementById('gap-content').innerHTML = gaps.map(([l,v])=>`
+    <div class="gap-row">
+      <div class="gap-label">${l}</div>
+      <div class="gap-val">${v}</div>
+    </div>`).join('');
+}
+
+function renderBeat() {
+  const steps = STRINGS[lang].beat;
+  document.getElementById('beat-content').innerHTML = steps.map(([t,p],i)=>`
+    <div class="strategy-step">
+      <div class="step-num">0${i+1}</div>
+      <div class="step-body"><h4>${t}</h4><p>${p}</p></div>
+    </div>`).join('');
+}
+
+function renderPlan() {
+  const plan = STRINGS[lang].plan;
+  document.getElementById('plan-content').innerHTML = `
+    <div class="card gold-border" style="margin-bottom:16px">
+      <p class="muted">${plan.summary}</p>
+    </div>
+    ${plan.days.map(d=>`<div class="cp-day">
+      <div class="cp-day-header">${d.day}</div>
+      ${d.posts.map(p=>`<div class="cp-post">
+        <span class="cp-time">${p.time}</span>
+        <span class="cp-type" style="background:rgba(255,255,255,0.04);color:${p.col};border:0.5px solid ${p.col}">${p.type}</span>
+        <span class="cp-desc">${p.desc}</span>
+      </div>`).join('')}
+    </div>`).join('')}`;
+}
+
+function renderReels() {
+  const reels = STRINGS[lang].reels;
+  const label = STRINGS[lang].reelLabel;
+  document.getElementById('reels-content').innerHTML = `<div class="grid-2">${reels.map(r=>`
+    <div class="reel-card">
+      <div class="reel-num">${label} ${r.n}</div>
+      <div class="reel-title">${r.title}</div>
+      <div class="reel-hook">${r.hook}</div>
+      <div class="reel-why">${r.why}</div>
+    </div>`).join('')}</div>`;
+}
+
+function renderSeg() {
+  const segs = STRINGS[lang].segs;
+  document.getElementById('seg-content').innerHTML = `<div class="grid-2">${segs.map(s=>`
+    <div class="seg-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+        <div class="seg-name">${s.name}</div>
+        <div class="seg-pct" style="color:${s.col}">${s.pct}</div>
+      </div>
+      <div class="seg-desc">${s.desc}</div>
+    </div>`).join('')}</div>`;
+}
+
+function renderGrowth() {
+  const tactics = STRINGS[lang].growth;
+  document.getElementById('growth-content').innerHTML = tactics.map(([t,p])=>`
+    <div class="tactic-row">
+      <div class="tactic-icon">◈</div>
+      <div class="tactic-body"><strong>${t} — </strong>${p}</div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+buildNav();
+makeBrandSelect('pillar-brands','pillars',renderPillars);
+makeBrandSelect('swot-brands','swot',renderSWOT);
+makeBrandSelect('visual-brands','visual',renderVisual);
+renderPillars('halfmillion');
+renderSWOT('halfmillion');
+renderVisual('halfmillion');
+renderFreq();
+renderHooks();
+renderGap();
+renderBeat();
+renderPlan();
+renderReels();
+renderSeg();
+renderGrowth();
+</script>
+</body>
+</html>
